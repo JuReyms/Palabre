@@ -11,13 +11,13 @@
  *    Codex : TUI ouvert dans un pseudo-terminal) : refus
  *    `target-busy`, code 3, historique inchangé (fichiers et lignes, segments Codex compris). Le
  *    message n'est envoyé que si la sonde établit l'attachement ;
- * 3. neutralisation MCP Codex : liste stricte dans le dossier de la cible, puis comparaison des
- *    journaux (`RUST_LOG=info`) entre une reprise témoin non neutralisée et l'échange du relay ;
+ * 3. neutralisation MCP Codex : inventaire effectif avec les surcharges du relay, et comparaison
+ *    des journaux (`RUST_LOG=info`) entre la reprise témoin et l'échange du relay ;
  *    côté Claude, outils et serveurs MCP annoncés par `system/init` pendant l'échange du relay ;
  * 4. versions des CLIs.
  *
- * Effets de bord assumés, tous sur des données jetables : les deux sessions créées restent dans
- * l'historique des CLIs (`~/.claude/projects`, `~/.codex/sessions`), identifiables par leur dossier
+ * Effets de bord assumés, tous sur des données jetables : les deux sessions du relay et la session
+ * témoin Claude restent dans l'historique des CLIs, identifiables par leur dossier
  * temporaire ; `--trust-config` enregistre l'approbation de la config temporaire dans
  * `~/.palabre/trusted-configs.json` ; la reprise témoin démarre les serveurs MCP de l'utilisateur.
  *
@@ -36,7 +36,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { spawn as spawnPty, type IPty } from "node-pty";
 import { CLAUDE_ATTACHED_LABEL, blockedSmokeStartup, claudeAttachedArgs, claudeRefusalPrecondition,
-  historyFootprint, ownedClaudeAttachment, refusalChecks, refusalPrecondition, smokeProcessStopCheck,
+  historyFootprint, mcpInventoryDisabled, mcpLogMentions, ownedClaudeAttachment, refusalChecks, refusalPrecondition, smokeProcessStopCheck,
   smokeRelayArgs, type HistoryFootprint, type SmokeProcessOwner } from "./smoke_relay_plan.js";
 
 const repo = process.cwd();
@@ -75,11 +75,6 @@ function palabre(args: string[], signal?: AbortSignal): Promise<{ code: number |
       resolve({ code: exitCode, stdout, stderr, json });
     });
   });
-}
-
-/** Serveurs mentionnés dans les journaux d'une reprise Codex : indice de démarrage, pas preuve d'exposition. */
-function mentioned(stderr: string, names: string[]): string[] {
-  return names.filter((name) => new RegExp(`\\b${name.replace(/[-]/g, "\\-")}\\b`).test(stderr));
 }
 
 const strip = (text: string) => text.replace(/\x1b\][^\x07\x1b]*(\x07|\x1b\\)/g, "").replace(/\x1b\[[0-9;?<>=]*[ -/]*[@-~]/g, "");
@@ -251,7 +246,7 @@ async function main(): Promise<void> {
     ...(codexLocated.target.model ? ["-m", codexLocated.target.model] : []),
     "-c", "sandbox_mode=\"read-only\"", "-c", "approval_policy=\"never\"", codexSession, "-"
   ], wsCodex, "Témoin MCP : n'appelle aucun outil. Réponds uniquement : OK.", 300_000, logEnv);
-  const controlMentions = mentioned(control.stderr, watched);
+  const controlMentions = mcpLogMentions(control.stderr, watched);
   const controlEvents = String(control.stdout).split(/\r?\n/).map((line: string) => { try { return JSON.parse(line); } catch { return undefined; } });
   // Témoin exploitable : reprise réussie, et au moins un serveur mentionné. Sans serveur déclaré,
   // la comparaison n'a pas d'objet et le contrôle échoue explicitement.
@@ -260,19 +255,28 @@ async function main(): Promise<void> {
     buildEnvelope({ from: { agent: "claude", sessionId: claudeSession }, to: { agent: "codex", sessionId: codexSession }, nonce: createNonce(), message: "Réponds uniquement : OK." }, relayMessages.fr),
     { timeoutMs: 300_000, env: logEnv });
   const relayedOutcome = exchangeOutcome(relayed).outcome;
-  const relayMentions = mentioned(String(relayed.process?.stderr ?? ""), watched);
-  trace.mcp = { watched, controlValid, controlExit: control.exitCode, controlMentions, relayMentions, relayOutcome: relayedOutcome, relayIdentity: relayed.verdict?.interpretation.identity, relayPreparation: relayed.preparation, relayRefusal: relayed.refusal };
+  const relayMentions = mcpLogMentions(String(relayed.process?.stderr ?? ""), watched);
+  const effectiveInventory = relayed.preparation
+    ? await launch(codexExe, ["mcp", "list", "--json", ...relayed.preparation], wsCodex, "", 60_000)
+    : undefined;
+  const inventoryDisabled = effectiveInventory?.exitCode === 0 && !effectiveInventory.stopReason
+    && !effectiveInventory.forcedReturn && mcpInventoryDisabled(effectiveInventory.stdout, mcpNames);
+  trace.mcp = { watched, controlValid, controlExit: control.exitCode, controlMentions, relayMentions, inventoryDisabled, relayOutcome: relayedOutcome, relayIdentity: relayed.verdict?.interpretation.identity, relayPreparation: relayed.preparation, relayRefusal: relayed.refusal };
   check("Codex : témoin exploitable (sans neutralisation)", controlValid,
     `reprise témoin exit ${control.exitCode} ; serveurs mentionnés dans ses journaux : ${controlMentions.join(", ") || "aucun"}${mcpNames.length === 0 ? " (aucun serveur déclaré : comparaison sans objet)" : ""}`);
-  check("Codex : MCP neutralisés pendant le relay (indice par journaux)",
-    controlValid && relayedOutcome.status === "replied" && relayed.verdict?.interpretation.identity === "same-as-target" && relayMentions.length === 0,
-    `issue ${relayedOutcome.status}, identité ${relayed.verdict?.interpretation.identity ?? "?"}, réponse ${JSON.stringify(relayed.verdict?.interpretation.reply ?? null)} ; serveurs mentionnés dans les journaux du relay : ${relayMentions.join(", ") || "aucun"}. Les journaux sont un indice, pas une preuve d'absence d'exposition`);
+  check("Codex : MCP neutralisés pendant le relay (inventaire et journaux)",
+    controlValid && inventoryDisabled && relayedOutcome.status === "replied"
+      && relayed.verdict?.interpretation.identity === "same-as-target" && relayMentions.length === 0,
+    `issue ${relayedOutcome.status}, identité ${relayed.verdict?.interpretation.identity ?? "?"}, inventaire désactivé ${inventoryDisabled ? "oui" : "non confirmé"} ; serveurs mentionnés hors télémétrie de feedback : ${relayMentions.join(", ") || "aucun"}`);
 
   // 2. Conversations attachées : TUI ouvert dans un pseudo-terminal, puis relay refusé. Le message
   // n'est envoyé que si la sonde établit l'attachement ; l'historique est mesuré sur tous ses fichiers.
   async function attached(label: string, file: string, args: string[], cwd: string, historyFiles: () => string[], adapter: any, target: any, relay: string[]): Promise<void> {
     let screen = "";
-    const pty: IPty = spawnPty(file, args, { name: "xterm-256color", cols: 140, rows: 50, cwd, env: cleanExternalEnv(process.env) as Record<string, string> });
+    const terminalName = "xterm-256color";
+    // Sous Windows, node-pty peut conserver TERM=dumb malgré l'émulation déclarée par name.
+    const env = cleanExternalEnv({ ...process.env, TERM: terminalName }) as Record<string, string>;
+    const pty: IPty = spawnPty(file, args, { name: terminalName, cols: 140, rows: 50, cwd, env });
     pty.onData((data) => { screen += data; });
     let ptyExited = false;
     pty.onExit(() => { ptyExited = true; });

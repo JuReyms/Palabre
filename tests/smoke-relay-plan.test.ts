@@ -12,12 +12,39 @@ import { executeRelay } from "../src/commands/relay.js";
 import { trustConfig } from "../src/configTrust.js";
 import { CodexSessionAdapter } from "../src/externalSessions/codex.js";
 import { CLAUDE_ATTACHED_LABEL, blockedSmokeStartup, claudeAttachedArgs, claudeRefusalPrecondition,
-  historyFootprint, ownedClaudeAttachment, refusalChecks, refusalPrecondition, smokeProcessStopCheck,
+  historyFootprint, mcpInventoryDisabled, mcpLogMentions, ownedClaudeAttachment, refusalChecks, refusalPrecondition, smokeProcessStopCheck,
   smokeRelayArgs } from "../scripts/smoke_relay_plan.js";
 
 const CODEX = "0199aaaa-bbbb-7ccc-8ddd-eeeeeeeeeeee";
 const CLAUDE = "44444444-4444-4444-8444-444444444444";
 const exe = (name: string) => (process.platform === "win32" ? `${name}.exe` : name);
+
+describe("smoke Relay : indices MCP de Codex", () => {
+  const featureTags = 'INFO turn: feedback_tags: model="test" tags_json={"feature.computer_use":"true"}';
+
+  test("ignore les noms dans les métadonnées de feedback et garde une mention de serveur", () => {
+    assert.deepEqual(mcpLogMentions(featureTags, ["computer_use"]), []);
+    assert.deepEqual(mcpLogMentions(`${featureTags}\r\nINFO startup: server_name=computer_use`, ["computer_use"]), ["computer_use"]);
+    assert.deepEqual(mcpLogMentions(featureTags.replace(/\}$/, ""), ["computer_use"]), ["computer_use"]);
+  });
+
+  test("distingue les noms MCP entiers, y compris les tirets aux extrémités", () => {
+    const startup = "INFO startup: server_name=-outil server_name=autre-outil server_name=outil-";
+    assert.deepEqual(mcpLogMentions(startup, ["outil", "-outil", "outil-", "autre-outil"]),
+      ["-outil", "outil-", "autre-outil"]);
+  });
+
+  test("exige le même inventaire, avec une désactivation explicite par serveur", () => {
+    const disabled = { name: "computer_use", enabled: false };
+    const other = { name: "other", enabled: false };
+    assert.equal(mcpInventoryDisabled(JSON.stringify([other, disabled]), ["computer_use", "other"]), true);
+    for (const inventory of [[other], [disabled, disabled], [disabled, { name: "other" }],
+      [disabled, { name: "other", enabled: true }], [other, { ...disabled, enabled: "false" }]]) {
+      assert.equal(mcpInventoryDisabled(JSON.stringify(inventory), ["computer_use", "other"]), false);
+    }
+    assert.equal(mcpInventoryDisabled("non-JSON", ["computer_use"]), false);
+  });
+});
 
 describe("smoke Claude attaché : processus non interactif possédé", () => {
   const owner = { pid: 42, exited: false, preexistingPids: [11] };

@@ -4,6 +4,16 @@ Toutes les evolutions notables de Palabre CLI sont consignees ici. Format inspir
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-04
+
+<!-- social: Palabre 0.23.0 introduces Palabre Direct for OpenBot, optional GitHub tracking for Relay, and clearer diagnostics for failed exchanges. -->
+
+**Palabre Direct** permet à Codex et Claude Code de joindre un agent OpenBot avec sa CLI native. Le skill indique quel parcours utiliser selon le sens de communication. Relay peut rattacher un échange à un travail GitHub, présenter un bilan à publier et aider à comprendre les échecs en arrière-plan.
+
+**Après mise à jour**, le paquet fournit le skill révision 17. Un agent peut relire les consignes du paquet. Pour rafraîchir les copies installées, valider le plan `palabre skill --sync`, puis recharger le skill dans l’outil concerné.
+
+Le [bilan de qualification](https://github.com/JuReyms/Palabre/blob/main/docs/release-0.23.0-qualification.md) détaille les essais Windows et leur portée.
+
 ### Added
 
 - Skill révision 16 : recette Palabre Direct pour joindre un agent OpenBot depuis Codex ou Claude Code avec la CLI native d'OpenBot. Elle décrit le suivi du reçu et le format commun des messages.

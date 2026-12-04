@@ -10,6 +10,43 @@
  */
 import { readFileSync } from "node:fs";
 
+/**
+ * Relève les noms des serveurs dans les journaux, sans confondre une clé de fonctionnalité
+ * dans les métadonnées JSON de feedback avec un démarrage. Une ligne inconnue ou tronquée reste
+ * examinée et une mention hors métadonnées reste un indice, pas une preuve d'exposition.
+ */
+export function mcpLogMentions(stderr: string, names: readonly string[]): string[] {
+  const lines = stderr.split(/\r?\n/).map((line) => {
+    const feedback = /: feedback_tags: model=.*? tags_json=(\{.*\})\s*$/.exec(line);
+    if (!feedback) return line;
+    try {
+      JSON.parse(feedback[1]!);
+      return line.slice(0, line.indexOf(" tags_json=", feedback.index));
+    } catch {
+      return line;
+    }
+  });
+  const tokens = new Set(lines.join("\n").match(/[A-Za-z0-9_-]+/g) ?? []);
+  return names.filter((name) => tokens.has(name));
+}
+
+/**
+ * Confirme que le même inventaire MCP est lisible après les surcharges et que chaque serveur est
+ * explicitement désactivé. Une entrée manquante, dupliquée ou de format inconnu échoue.
+ */
+export function mcpInventoryDisabled(stdout: string, names: readonly string[]): boolean {
+  let entries: unknown;
+  try {
+    entries = JSON.parse(stdout);
+  } catch {
+    return false;
+  }
+  const expected = new Set(names);
+  return Array.isArray(entries) && entries.length === expected.size && entries.every((entry: unknown) =>
+    entry !== null && typeof entry === "object" && "name" in entry && typeof entry.name === "string"
+      && "enabled" in entry && entry.enabled === false && expected.delete(entry.name));
+}
+
 /** Arguments d'un appel du smoke : arrière-plan explicite, config temporaire approuvée, JSON. */
 export function smokeRelayArgs(input: { from: string; to: string; message: string; configPath: string }): string[] {
   return ["relay", "--background", "--from", input.from, "--to", input.to, input.message, "--json",

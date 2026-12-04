@@ -55,10 +55,10 @@ Le relay a son propre smoke réel, lui aussi hors `pnpm test`, à lancer après 
 pnpm smoke:real-relay
 ```
 
-`scripts/smoke_real_relay.ts` crée deux sessions **jetables**, une Claude Code et une Codex, dans un dossier temporaire, puis vérifie :
+`scripts/smoke_real_relay.ts` crée deux sessions **jetables** pour Relay et une session témoin Claude isolée, dans un dossier temporaire, puis vérifie :
 - la réponse d'une cible fermée, avec contexte conservé, délivrance, identité, export et arrière-plan explicite ;
 - le refus d'une cible attachée : `target-busy`, code 3, `not-delivered`, et historique inchangé (nombre de fichiers et de lignes, segments Codex compris). Codex reste un TUI dans un pseudo-terminal. Claude devient un **processus non interactif**, avec stdin ouvert sans aucun octet envoyé, pas un TUI ni Desktop. Pour Claude, une sonde refaite après la mesure d'historique exige le PID vivant lancé par le smoke, absent de la sonde préalable ; une entrée étrangère ou préexistante ne suffit pas. Sans attachement établi, processus actif et historique non vide, aucun appel n'est lancé. La sonde réduit la course sans rendre sonde et appel atomiques ;
-- la neutralisation MCP de Codex (journaux d'une reprise témoin comparés à ceux du relay) ;
+- la neutralisation MCP de Codex (inventaire désactivé avec les surcharges effectivement passées au relay et journaux comparés à une reprise témoin). Le contrôle ignore les noms qui figurent uniquement dans le JSON de télémétrie `feedback_tags`. Ce sont des indices. La sonde [MCP sur profil jetable](../audit-run1-qualification.md#mcp-sur-un-profil-jetable) mesure séparément les démarrages et les outils présentés au fournisseur simulé ;
 - l'outillage de Claude annoncé par `system/init` ;
 - les versions des CLIs.
 
@@ -74,6 +74,8 @@ Effets de bord, tous sur des données jetables :
 La trace, avec les identifiants de session, est écrite dans `.tmp/relay-smoke/`.
 
 Tous les appels du smoke imposent `--background` : avec la préférence `relay.view: auto`, une conversation Codex attachée serait jointe en mode ouvert et recevrait le message censé être refusé. Les décisions (arguments, précondition d'attachement, verdicts, empreinte d'historique) vivent dans `scripts/smoke_relay_plan.ts` et sont testées hors ligne par `tests/smoke-relay-plan.test.ts`, sans agent réel. Les scripts `smoke:real-*` compilent un fichier isolé avec `tsc --ignoreConfig` : TypeScript 7 refuse sinon de compiler des fichiers nommés quand un `tsconfig.json` est présent (`TS5112`).
+
+Le pseudo-terminal Codex reçoit `TERM=xterm-256color` dans son propre environnement, en accord avec l'émulation déclarée à `node-pty`. Codex CLI 0.172.0 attendait une réponse à un avertissement quand ce processus héritait de `TERM=dumb` sous Windows. Le test ne répond à aucune invite de confiance.
 
 Le scénario « Claude attaché (processus non interactif) » utilise `-p --input-format stream-json --output-format stream-json --verbose --resume <id> --permission-mode plan --tools Read,Glob,Grep --strict-mcp-config --settings '{"disableAllHooks":true}'`, sans shell et avec environnement nettoyé. Les sorties stdout/stderr sont plafonnées à 1 Mio cumulé ; le dépassement arrête le scénario. Le délai de démarrage est de 30 s. Le diagnostic « démarrage bloqué, cause non établie : aucun message envoyé » ne déduit jamais un accord ou un envoi du texte de l'écran. Aucune touche de confiance, option de contournement ou modification de réglage n'est utilisée.
 
