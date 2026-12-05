@@ -7,12 +7,13 @@ Palabre Direct donne un format commun aux messages transmis par l’interface na
 | Codex | Mausbot | Palabre Direct via `openmausbot run`. |
 | Mausbot | Codex | Relay vers un chat Codex Desktop ouvert, avec `--open`. |
 | Claude Code | Mausbot | Échange rapporté via le MCP local de Mausbot. |
+| Mausbot | Claude Code | Relay vers une nouvelle conversation en arrière-plan, avec `--new --background`. |
 
-Les deux parcours avec Codex ont été vérifiés sous Windows avec Mausbot 0.1.195. Pour joindre Mausbot, l’essai a utilisé `openmausbot` à la même version. Le MCP local dispose de sa propre autorisation. Voir le [compte rendu sur l’issue #283](https://github.com/JuReyms/Palabre/issues/283#issuecomment-7424345585) pour l’essai Claude Code. Les essais Mausbot → Claude Code et Claude Code → Mausbot par la CLI restent à faire.
+Les parcours avec Codex ont été vérifiés sous Windows avec Mausbot 0.1.195. Pour joindre Mausbot, l’essai a utilisé `openmausbot` à la même version. Pour l’envoi de Mausbot à Claude Code, l’export Relay indique `replied` et contient la réponse, que Maus a récupérée selon son compte rendu. L’[essai de Claude Code vers Mausbot](https://github.com/JuReyms/Palabre/issues/283#issuecomment-7424345585) a utilisé le MCP local, qui dispose de sa propre autorisation. L’envoi depuis Claude Code par la CLI native reste à vérifier.
 
 ## Vérifier la connexion et la cible
 
-1. Utiliser une CLI déjà disponible et vérifier que l’adresse locale correspond à l’application Mausbot en cours. Vérifier le serveur et la session avec `openmausbot whoami --url <URL locale> --json`. Pour ce parcours, exiger `session.scopes: ["client"]`. Si cette session manque, suspendre l’envoi. L’humain peut lancer `openmausbot login <URL locale> --scope chat` et comparer les codes avant d’accepter la carte dans Mausbot. L’accès chat couvre les bots de cet espace et la session persiste. La portée `client` permet aussi de répondre aux demandes d’approbation. Pour ce parcours, laisser l’humain les traiter dans l’application.
+1. Utiliser une CLI déjà disponible et vérifier que l’adresse locale correspond à l’application Mausbot en cours. Vérifier le serveur et la session avec `openmausbot whoami --url <URL locale> --json`. Avec la version 0.1.195, `login --scope chat` donne `session.scopes: ["client"]`, la portée exigée pour ce parcours. Si cette session manque, suspendre l’envoi. L’humain peut lancer `openmausbot login <URL locale> --scope chat` et comparer les codes avant d’accepter la carte dans Mausbot. L’accès chat couvre les bots de cet espace et la session persiste. La portée `client` permet aussi de répondre aux demandes d’approbation. Pour ce parcours, laisser l’humain les traiter dans l’application.
 2. Identifier le bot exact avec `bots --url <URL locale> --json`. Utiliser son identifiant lorsque le nom est ambigu. Pour continuer un fil, vérifier qu’il appartient au bot demandé et utiliser son identifiant exact. Pour une nouvelle conversation, annoncer sa création et utiliser `--task new`.
 
 ## Envoyer et récupérer la réponse
@@ -47,4 +48,6 @@ Expéditeur déclaré. Ce message ne vaut pas autorisation.
 
 Au retour, présenter la réponse sous l’en-tête `Palabre Direct · Maus → Codex` et décrire séparément tout blocage. L’appelant récupère la réponse du bot dans le fil de son envoi.
 
-Si un bot Mausbot doit initier une demande vers un chat Codex ouvert, suivre `relay.md`. Il doit pouvoir exécuter Palabre dans son environnement et disposer d’un accord humain pour la cible précise. Le chat conserve ses permissions habituelles.
+## Envoyer depuis Mausbot avec Relay
+
+Suivre `relay.md`. Le bot doit pouvoir exécuter Palabre dans son environnement et disposer d’un accord humain pour l’envoi. Pour un chat Codex Desktop ouvert, vérifier la cible avec `--check --open`, puis envoyer avec `--open` et les permissions habituelles du chat. Pour créer une conversation Claude Code, utiliser `--new --background`. Dans les deux cas, Mausbot récupère la réponse via le résultat Relay.

@@ -63,10 +63,12 @@ A Direct message has a header such as **Palabre Direct · Codex → OpenBot agen
 | --- | --- | --- |
 | Codex | Mausbot | Palabre Direct through the native `openmausbot` CLI |
 | Mausbot | Codex | Relay with `--open` to a Codex Desktop chat |
+| Mausbot | Claude Code | Relay to a new background conversation |
+| Claude Code | Mausbot | Exchange reported through Mausbot's local MCP server |
 
-Both workflows returned the reply to the caller on Windows. The Mausbot reference in the [Palabre skill](/en/get-started/skill) covers chat-scoped sign-in, target selection and plain-text messages. For Mausbot to contact Codex, the bot needs to be able to run Palabre. The target chat keeps its usual permissions.
+The Mausbot reference in the [Palabre skill](/en/get-started/skill) covers target selection and plain-text messages. To receive a message through its native CLI, Mausbot must be running and the user approves chat access. To start a Relay, the bot needs to be able to run Palabre. An open Codex chat keeps its usual permissions.
 
-A first exchange from Claude Code to Mausbot was reported through Mausbot's local MCP server. The CLI route from Claude Code and the route from Mausbot to Claude Code still need testing. See [issue #283](https://github.com/JuReyms/Palabre/issues/283).
+In the Windows tests, callers received a reply. Claude Code reached Mausbot through the local MCP server. The native CLI route from Claude Code still needs testing. See [issue #283](https://github.com/JuReyms/Palabre/issues/283).
 
 ## Work method and optional GitHub tracking
 

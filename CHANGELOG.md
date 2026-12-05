@@ -6,7 +6,7 @@ Toutes les evolutions notables de Palabre CLI sont consignees ici. Format inspir
 
 ### Added
 
-- Skill révision 18 : Palabre Direct en texte brut vers Mausbot avec sa CLI native, et parcours Relay vérifié de Mausbot vers un chat Codex ouvert (Refs #283).
+- Skill révision 18 : Palabre Direct en texte brut vers Mausbot avec sa CLI native. Parcours Relay documentés de Mausbot vers un chat Codex ouvert ou une nouvelle conversation Claude Code (Refs #283).
 
 ## [0.23.0] - 2026-12-04
 

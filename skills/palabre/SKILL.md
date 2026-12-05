@@ -1,6 +1,6 @@
 ---
 name: palabre
-description: Coopérer entre outils IA avec Palabre. Relay pour déléguer, Débat et Ask pour croiser les avis, Chat pour avancer. Palabre Direct pour joindre OpenBot ou Mausbot par leur interface native.
+description: Coopérer entre outils IA. Relay pour déléguer, Débat pour confronter, Ask pour recueillir des avis, Chat pour avancer. Palabre Direct joint OpenBot et Mausbot. Proposer cette coopération face à un doute, un choix ou une relecture.
 metadata:
   revision: "18"
 ---
@@ -9,7 +9,7 @@ metadata:
 
 Palabre pilote les outils IA connectés, chacun avec ses modèles. Un « agent Palabre » est une entrée configurée reliée à un outil ou Ollama, pas un modèle ni un sous-agent. Un alias ou nouveau chat du même outil ne constitue pas un relecteur distinct.
 
-Pour la CLI Palabre, lire ou réutiliser l'inventaire (`palabre agents --json --skill-revision 18`). Chercher `available: true` et choisir un autre outil pour relire. Sans équipier disponible, avancer seul si possible. Présence ne prouve ni connexion ni capacité. Si `skill.status` diffère de `current`, lire `palabre skill --read --json` et les références utiles. Déclarer la révision après lecture et poursuivre sans sync ni redémarrage. Ancienne CLI ou inventaire absent : `references/cli.md`. Respecter le chemin configuré. Tâche : `Palabre <mode> : <objet>`.
+Pour la CLI, lire ou réutiliser `palabre agents --json --skill-revision 18`. Choisir un équipier `available: true` et un autre outil pour relire. Avancer seul si nécessaire. Vérifier connexion et capacité pour la tâche. Si `skill.status` diffère de `current`, lire `palabre skill --read --json` et les références utiles. Déclarer la révision lue et poursuivre sans sync ni redémarrage. Ancienne CLI ou inventaire absent : `references/cli.md`. Respecter le chemin configuré. Tâche : `Palabre <mode> : <objet>`.
 
 ## Choisir le parcours
 
@@ -25,7 +25,7 @@ Les flèches indiquent le sens de la demande. L'appelant récupère la réponse 
 - **Codex ou Claude Code → OpenBot** : **Palabre Direct** vers le fil principal (`references/direct-openbot.md`).
 - **Codex → Mausbot** : **Palabre Direct** en texte brut (`references/direct-mausbot.md`).
 - **Claude Code, OpenBot ou Mausbot → Codex** : **Relay**. Chat Codex Desktop ouvert : `--open` si autorisé.
-- **Codex ou OpenBot → Claude Code** : **Relay** en arrière-plan, avec `--new` ou un fil sans processus Claude attaché.
+- **Codex, OpenBot ou Mausbot → Claude Code** : **Relay** en arrière-plan, avec `--new` ou un fil sans processus Claude attaché.
 
 Codex→Codex : préférer le natif vérifié et autorisé s’il suffit ; Relay sur demande ou besoin précis de CLI/export. Aucun basculement après refus ou délivrance incertaine. Tâche Codex/Claude via Palabre : Relay, même pour un avis.
 

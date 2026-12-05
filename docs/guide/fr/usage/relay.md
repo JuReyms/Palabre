@@ -63,10 +63,12 @@ Avec Direct, le message porte un en-tête comme **Palabre Direct · Codex → Ag
 | --- | --- | --- |
 | Codex | Mausbot | Palabre Direct via la CLI native `openmausbot` |
 | Mausbot | Codex | Relay avec `--open` vers un chat Codex Desktop |
+| Mausbot | Claude Code | Relay vers une nouvelle conversation en arrière-plan |
+| Claude Code | Mausbot | Échange rapporté via le MCP local de Mausbot |
 
-Ces deux parcours ont rendu la réponse à l’appelant sous Windows. La fiche Mausbot du [skill Palabre](/fr/get-started/skill) décrit la connexion limitée au chat, la désignation du bot et le message en texte brut. De Mausbot vers Codex, le bot doit pouvoir lancer Palabre et le chat cible conserve ses permissions habituelles.
+La fiche Mausbot du [skill Palabre](/fr/get-started/skill) décrit la désignation du bot et le message en texte brut. Pour recevoir un message par sa CLI native, Mausbot doit tourner et l’humain valide l’accès au chat. Pour initier un Relay, le bot doit pouvoir lancer Palabre. Un chat Codex ouvert garde ses permissions habituelles.
 
-Un premier échange Claude Code → Mausbot a été rapporté via le MCP local de Mausbot. Les essais par la CLI depuis Claude Code et de Mausbot vers Claude Code restent à faire. Voir [l’issue #283](https://github.com/JuReyms/Palabre/issues/283).
+Les essais ont rendu la réponse à l’appelant sous Windows. Claude Code → Mausbot a été essayé via le MCP local. L’envoi depuis Claude Code par la CLI native reste à vérifier. Voir [l’issue #283](https://github.com/JuReyms/Palabre/issues/283).
 
 ## Méthode de travail et suivi GitHub facultatif
 
