@@ -4,6 +4,10 @@ Toutes les evolutions notables de Palabre CLI sont consignees ici. Format inspir
 
 ## [Unreleased]
 
+### Added
+
+- Skill révision 18 : Palabre Direct en texte brut vers Mausbot avec sa CLI native, et parcours Relay vérifié de Mausbot vers un chat Codex ouvert (Refs #283).
+
 ## [0.23.0] - 2026-12-04
 
 <!-- social: Palabre 0.23.0 introduces Palabre Direct for OpenBot, optional GitHub tracking for Relay, and clearer diagnostics for failed exchanges. -->

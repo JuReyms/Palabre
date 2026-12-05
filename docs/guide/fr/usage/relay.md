@@ -57,6 +57,17 @@ L'outil qui lance la demande récupère aussi la réponse. Pour reprendre une co
 
 Avec Direct, le message porte un en-tête comme **Palabre Direct · Codex → Agent OpenBot**, un objet et une signature déclarée. L'agent appelant présente ensuite la réponse reçue. Les permissions de l'agent OpenBot s'appliquent à son travail.
 
+## Échanger avec Mausbot
+
+| Qui lance la demande | Destination | Parcours observé |
+| --- | --- | --- |
+| Codex | Mausbot | Palabre Direct via la CLI native `openmausbot` |
+| Mausbot | Codex | Relay avec `--open` vers un chat Codex Desktop |
+
+Ces deux parcours ont rendu la réponse à l’appelant sous Windows. La fiche Mausbot du [skill Palabre](/fr/get-started/skill) décrit la connexion limitée au chat, la désignation du bot et le message en texte brut. De Mausbot vers Codex, le bot doit pouvoir lancer Palabre et le chat cible conserve ses permissions habituelles.
+
+Un premier échange Claude Code → Mausbot a été rapporté via le MCP local de Mausbot. Les essais par la CLI depuis Claude Code et de Mausbot vers Claude Code restent à faire. Voir [l’issue #283](https://github.com/JuReyms/Palabre/issues/283).
+
 ## Méthode de travail et suivi GitHub facultatif
 
 Votre chef de mission peut déléguer une analyse, du codage ou une relecture selon les permissions du parcours. Il transmet l’objectif, le périmètre, le résultat attendu et les vérifications utiles. Les réponses lui reviennent directement ; il coordonne la suite et vous restitue le résultat ou un résumé avec les liens utiles.
