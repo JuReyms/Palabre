@@ -13,7 +13,8 @@ const references = [
   "references/relay-opencode.md",
   "references/relay-frozen.md",
   "references/outputs.md",
-  "references/direct-openbot.md"
+  "references/direct-openbot.md",
+  "references/direct-mausbot.md"
 ];
 const requiredFiles = ["SKILL.md", "agents/openai.yaml", ...references];
 // Limites du standard agentskills.io pour la description, et budget de concision du point d'entrée :

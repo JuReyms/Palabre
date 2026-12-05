@@ -92,10 +92,10 @@ test("une nouvelle référence non déclarée ne passe pas silencieusement", t =
 test("un bump de révision exige des recettes cohérentes et un entier sûr", t => {
   const f = fixture(t);
   const before = readFileSync(f.file, "utf8");
-  writeFileSync(f.file, before.replace('revision: "17"', 'revision: "18"'));
+  writeFileSync(f.file, before.replace('revision: "18"', 'revision: "19"'));
   assert.match(f.run().stderr, /recipes must declare metadata.revision/);
-  writeFileSync(f.file, before.replace('revision: "17"', 'revision: "18"').replaceAll("--skill-revision 17", "--skill-revision 18"));
+  writeFileSync(f.file, before.replace('revision: "18"', 'revision: "19"').replaceAll("--skill-revision 18", "--skill-revision 19"));
   assert.equal(f.run().status, 0);
-  writeFileSync(f.file, before.replace('revision: "17"', 'revision: "9007199254740992"'));
+  writeFileSync(f.file, before.replace('revision: "18"', 'revision: "9007199254740992"'));
   assert.match(f.run().stderr, /positive safe metadata.revision/);
 });

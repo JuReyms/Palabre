@@ -10,7 +10,7 @@ import { skillRuntimeMessages } from "./messages/skillRuntime.js";
 import type { Language } from "./types.js";
 
 /** Références livrées et exposées aux hôtes qui relisent le skill du paquet. */
-const REFERENCES = ["relay.md", "relay-desktop.md", "relay-opencode.md", "relay-frozen.md", "chat.md", "cli.md", "outputs.md", "direct-openbot.md"];
+const REFERENCES = ["relay.md", "relay-desktop.md", "relay-opencode.md", "relay-frozen.md", "chat.md", "cli.md", "outputs.md", "direct-openbot.md", "direct-mausbot.md"];
 const MAX_SKILL_BYTES = 64 * 1024;
 
 /** Métadonnée optionnelle v1 : current signifie accord de révisions déclarées, pas chargement prouvé. */

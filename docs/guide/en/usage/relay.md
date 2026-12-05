@@ -57,6 +57,19 @@ The tool that starts the request also retrieves the reply. Relay can resume an e
 
 A Direct message has a header such as **Palabre Direct · Codex → OpenBot agent**, a subject and a declared signature. The calling agent presents the reply it received. The OpenBot agent works with its own permissions.
 
+## Exchange messages with Mausbot
+
+| Request starts in | Destination | Observed workflow |
+| --- | --- | --- |
+| Codex | Mausbot | Palabre Direct through the native `openmausbot` CLI |
+| Mausbot | Codex | Relay with `--open` to a Codex Desktop chat |
+| Mausbot | Claude Code | Relay to a new background conversation |
+| Claude Code | Mausbot | Exchange reported through Mausbot's local MCP server |
+
+The Mausbot reference in the [Palabre skill](/en/get-started/skill) covers target selection and plain-text messages. To receive a message through its native CLI, Mausbot must be running and the user approves chat access. To start a Relay, the bot needs to be able to run Palabre. An open Codex chat keeps its usual permissions.
+
+In the Windows tests, callers received a reply. Claude Code reached Mausbot through the local MCP server. The native CLI route from Claude Code still needs testing. See [issue #283](https://github.com/JuReyms/Palabre/issues/283).
+
 ## Work method and optional GitHub tracking
 
 Your lead can delegate analysis, coding or review through a path with the required permissions. It provides the objective, scope, expected result and useful checks. Replies return directly to the lead, which coordinates the next steps and reports the result or a summary with useful links.
